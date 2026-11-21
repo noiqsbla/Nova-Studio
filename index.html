@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nova Studio — Montage Vidéo Moderne & WebGPU</title>
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <div class="studio-app">
+      <!-- Barre supérieure -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">✦</div>
+          <div class="brand-text">
+            <span class="brand-name">Nova Studio</span>
+            <span class="brand-tag">Éditeur Vidéo WebGPU + IA</span>
+          </div>
+        </div>
+
+        <div class="project-pill">
+          <span class="dot-live"></span>
+          <span>Mon Premier Montage • 1280×720 • 60 FPS</span>
+        </div>
+
+        <div class="topbar-actions">
+          <span id="gpu-status-badge" class="gpu-badge">⚡ Initialisation GPU...</span>
+          <button id="btn-export" class="btn-export">⬇ Exporter WebM</button>
+        </div>
+      </header>
+
+      <!-- Espace de travail principal (Navigation outils | Bibliothèque | Aperçu | Inspecteur GPU) -->
+      <main class="workspace">
+        <!-- Rail de navigation gauche -->
+        <nav class="tool-rail" aria-label="Outils de montage">
+          <button class="tool-nav-btn active" data-tab="media" title="Médias & Clips">
+            <span class="icon">🎞️</span>
+            <span>Médias</span>
+          </button>
+          <button class="tool-nav-btn" data-tab="templates" title="Modèles personnalisables">
+            <span class="icon">📐</span>
+            <span>Modèles</span>
+          </button>
+          <button class="tool-nav-btn" data-tab="filters" title="Filtres & LUTs">
+            <span class="icon">🎨</span>
+            <span>Filtres</span>
+          </button>
+          <button class="tool-nav-btn" data-tab="transitions" title="Transitions GPU">
+            <span class="icon">⚡</span>
+            <span>Trans.</span>
+          </button>
+          <button class="tool-nav-btn" data-tab="ai" title="Assistant IA">
+            <span class="icon">✨</span>
+            <span>IA</span>
+          </button>
+          <button class="tool-nav-btn" data-tab="music" title="Musiques & Audio">
+            <span class="icon">🎵</span>
+            <span>Audio</span>
+          </button>
+          <button class="tool-nav-btn" data-tab="shader" title="Inspecteur Shader WGSL">
+            <span class="icon">🧩</span>
+            <span>WGSL</span>
+          </button>
+        </nav>
+
+        <!-- Panneau Bibliothèque / Outils -->
+        <aside class="library-panel">
+          <input id="file-import-input" type="file" accept="video/*" multiple hidden />
+          <div id="library-content" class="library-content"></div>
+        </aside>
+
+        <!-- Moniteur d'aperçu central -->
+        <section class="viewport-stage">
+          <div class="canvas-wrapper">
+            <div class="video-frame">
+              <canvas id="preview-canvas" width="1280" height="720"></canvas>
+              <div id="subtitle-overlay" class="subtitle-overlay hidden"></div>
+            </div>
+          </div>
+
+          <div class="transport-bar">
+            <div class="transport-left">
+              <button id="btn-play" class="btn-transport primary">▶ Lecture</button>
+              <button id="btn-mute" class="btn-transport">🔊 Son</button>
+            </div>
+
+            <div class="timecode-box">
+              <span id="timecode-display">00:00:00</span>
+              <span class="sep">/</span>
+              <span id="duration-display">00:15:00</span>
+            </div>
+
+            <div class="transport-right">
+              <span class="shortcut-hint">Espace : Lecture • S : Couper</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inspecteur Étalonnage & Télémétrie GPU -->
+        <aside class="inspector-panel">
+          <div class="inspector-header">
+            <h3>Étalonnage GPU</h3>
+            <button id="btn-reset-fx" class="btn-ghost">Réinitialiser</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="fx-exposure">Exposition</label>
+              <span id="fx-exposure-val">+0.00 EV</span>
+            </div>
+            <input id="fx-exposure" type="range" min="-1.5" max="1.5" step="0.02" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="fx-contrast">Contraste</label>
+              <span id="fx-contrast-val">100%</span>
+            </div>
+            <input id="fx-contrast" type="range" min="0.5" max="1.8" step="0.02" value="1" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="fx-saturation">Saturation</label>
+              <span id="fx-saturation-val">100%</span>
+            </div>
+            <input id="fx-saturation" type="range" min="0" max="2" step="0.02" value="1" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="fx-temperature">Température</label>
+              <span id="fx-temperature-val">+0</span>
+            </div>
+            <input id="fx-temperature" type="range" min="-0.8" max="0.8" step="0.02" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="fx-vignette">Vignette</label>
+              <span id="fx-vignette-val">18%</span>
+            </div>
+            <input id="fx-vignette" type="range" min="0" max="1" step="0.02" value="0.18" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="fx-chromatic">Aberration Chromatique</label>
+              <span id="fx-chromatic-val">0%</span>
+            </div>
+            <input id="fx-chromatic" type="range" min="0" max="1" step="0.02" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="fx-grain">Grain Pellicule</label>
+              <span id="fx-grain-val">6%</span>
+            </div>
+            <input id="fx-grain" type="range" min="0" max="1" step="0.02" value="0.06" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="fx-ai-enhance">Netteté IA (WGSL)</label>
+              <span id="fx-ai-enhance-val">0%</span>
+            </div>
+            <input id="fx-ai-enhance" type="range" min="0" max="1" step="0.02" value="0" />
+          </div>
+
+          <div class="telemetry-card">
+            <div class="telemetry-title">Pipeline WebGPU</div>
+            <div id="gpu-uniform-readout" class="telemetry-body"></div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Timeline multipiste en bas -->
+      <section class="timeline-dock">
+        <div class="timeline-toolbar">
+          <div class="timeline-actions">
+            <button id="btn-split" class="btn-tool" title="Découper le clip au curseur (S)">✂️ Découper (S)</button>
+            <button id="btn-delete" class="btn-tool danger" title="Supprimer le clip sélectionné">🗑 Supprimer</button>
+          </div>
+          <div class="timeline-zoom-box">
+            <label for="timeline-zoom">Zoom</label>
+            <input id="timeline-zoom" type="range" min="32" max="110" step="2" value="58" />
+          </div>
+        </div>
+
+        <div class="timeline-body">
+          <div class="track-headers">
+            <div class="track-header ruler-spacer">Temps</div>
+            <div class="track-header">🎬 Vidéo</div>
+            <div class="track-header">💬 Sous-titres</div>
+            <div class="track-header">🎵 Audio</div>
+          </div>
+
+          <div id="timeline-tracks-viewport" class="timeline-tracks-viewport">
+            <div id="timeline-playhead" class="timeline-playhead">
+              <div class="playhead-cap"></div>
+            </div>
+            <div id="timeline-ruler" class="timeline-ruler"></div>
+            <div id="track-video" class="track-lane"></div>
+            <div id="track-subtitles" class="track-lane compact"></div>
+            <div id="track-audio" class="track-lane compact"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="toast-notification" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
