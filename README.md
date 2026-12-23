@@ -1,8 +1,8 @@
-# Nova Studio
+Nova Studio
 
-**Nova Studio** est une application de montage vidéo moderne, fluide et accessible à tous, propulsée par un pipeline de rendu **WebGPU / WGSL** temps réel et des outils d'**Intelligence Artificielle** intégrés.
+Nova Studio** est une application de montage vidéo moderne, fluide et accessible à tous, propulsée par un pipeline de rendu WebGPU / WGSL temps réel et des outils d'Intelligence Artificielle intégrés.
 
----
+
 
 ## Aperçu de l'interface
 
